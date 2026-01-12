@@ -1,0 +1,129 @@
+[
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/users/1"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"id\":1,\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"phone\":\"+1-555-0123\"}"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/users/2"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"id\":2,\"name\":\"Jane Smith\",\"email\":\"jane.smith@example.com\",\"phone\":\"+1-555-0124\"}"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/users"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "[{\"id\":1,\"name\":\"John Doe\",\"email\":\"john.doe@example.com\",\"phone\":\"+1-555-0123\"},{\"id\":2,\"name\":\"Jane Smith\",\"email\":\"jane.smith@example.com\",\"phone\":\"+1-555-0124\"},{\"id\":3,\"name\":\"Bob Johnson\",\"email\":\"bob.johnson@example.com\",\"phone\":\"+1-555-0125\"}]"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/products/101"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"id\":101,\"name\":\"Laptop\",\"price\":999.99,\"description\":\"High-performance laptop\",\"category\":\"Electronics\"}"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/products/102"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"id\":102,\"name\":\"Wireless Mouse\",\"price\":29.99,\"description\":\"Ergonomic wireless mouse\",\"category\":\"Electronics\"}"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": "/api/products"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "[{\"id\":101,\"name\":\"Laptop\",\"price\":999.99,\"description\":\"High-performance laptop\",\"category\":\"Electronics\"},{\"id\":102,\"name\":\"Wireless Mouse\",\"price\":29.99,\"description\":\"Ergonomic wireless mouse\",\"category\":\"Electronics\"}]"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": {
+        "matcher": "ShouldMatch",
+        "value": "^/api/products/search.*"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "[{\"id\":101,\"name\":\"Laptop\",\"price\":999.99,\"description\":\"High-performance laptop\",\"category\":\"Electronics\"},{\"id\":102,\"name\":\"Wireless Mouse\",\"price\":29.99,\"description\":\"Ergonomic wireless mouse\",\"category\":\"Electronics\"}]"
+    }
+  },
+  {
+    "request": {
+      "method": "GET",
+      "path": {
+        "matcher": "ShouldMatch",
+        "value": "^/api/users/999$"
+      }
+    },
+    "response": {
+      "status": 404,
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "body": "{\"error\":\"User not found\",\"message\":\"User with ID 999 does not exist\"}"
+    }
+  }
+]
+

@@ -1,0 +1,1 @@
+{"request":{"method":"GET","path":{"matcher":"ShouldMatch","value":"^/api/users/999$"}},"response":{"status":404,"headers":{"Content-Type":["application/json"]},"body":"{\"error\":\"User not found\",\"message\":\"User with ID 999 does not exist\"}"}}

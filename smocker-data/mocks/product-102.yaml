@@ -1,0 +1,10 @@
+request:
+  method: GET
+  path: /api/products/102
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body: >
+    {"id":102,"name":"Wireless Mouse","price":29.99,"description":"Ergonomic wireless mouse","category":"Electronics"}
+

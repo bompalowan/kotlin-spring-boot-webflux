@@ -1,0 +1,10 @@
+request:
+  method: GET
+  path: /api/products
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body: >
+    [{"id":101,"name":"Laptop","price":999.99,"description":"High-performance laptop","category":"Electronics"},{"id":102,"name":"Wireless Mouse","price":29.99,"description":"Ergonomic wireless mouse","category":"Electronics"}]
+

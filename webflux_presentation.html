@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin WebFlux Tutorial - Step by Step</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            background: white;
+            padding: 50px 70px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.5s ease-in-out;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #764ba2;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 1.8em;
+            margin: 20px 0 12px 0;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin: 15px 0 8px 0;
+        }
+
+        p, li {
+            font-size: 1em;
+            line-height: 1.5;
+            color: #333;
+            margin: 8px 0;
+        }
+
+        ul {
+            margin-left: 25px;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            margin: 12px 0;
+            overflow-x: auto;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .table th, .table td {
+            border: 2px solid #667eea;
+            padding: 10px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        .table th {
+            background: #667eea;
+            color: white;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            display: flex;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 0.95em;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 18px;
+            font-size: 0.95em;
+        }
+
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .title-slide h1 {
+            color: white;
+            border-bottom: 4px solid white;
+            font-size: 3.5em;
+        }
+
+        .title-slide p {
+            color: white;
+            font-size: 1.3em;
+            margin-top: 15px;
+        }
+
+        .title-slide h2 {
+            color: white;
+            font-size: 1.5em;
+            margin-top: 25px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 15px;
+        }
+
+        .box {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 8px;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .endpoint {
+            background: #e8f5e9;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin: 5px 0;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 15px 0;
+        }
+
+        .comparison-box {
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .comparison-box.good {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .comparison-box.bad {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .key-point {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .lesson-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .lesson-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <h1>🚀 Kotlin WebFlux Tutorial</h1>
+            <p>Step-by-Step Learning Guide</p>
+            <h2>Reactive Programming with Spring Boot 3.5</h2>
+            <p style="margin-top: 30px; font-size: 1.1em;">12 Lessons • From Basics to Production</p>
+        </div>
+
+        <!-- Slide 2: Overview -->
+        <div class="slide">
+            <h1><span class="step-number">0</span>Course Overview</h1>
+            <h2>What You'll Learn</h2>
+            <div class="lesson-grid">
+                <div class="lesson-card">Step 2<br>Mono/Flux Basics</div>
+                <div class="lesson-card">Step 3<br>CRUD Operations</div>
+                <div class="lesson-card">Step 4<br>Error Handling</div>
+                <div class="lesson-card">Step 5<br>WebClient APIs</div>
+                <div class="lesson-card">Step 6<br>R2DBC Database</div>
+                <div class="lesson-card">Step 7<br>Context</div>
+                <div class="lesson-card">Step 8<br>Blocking Code</div>
+                <div class="lesson-card">Step 9<br>Cold vs Hot</div>
+                <div class="lesson-card">Step 10<br>Backpressure</div>
+            </div>
+            <div class="key-point">
+                <strong>🎯 Goal:</strong> Master reactive programming patterns with Kotlin & Spring WebFlux
+            </div>
+        </div>
+
+        <!-- Slide 3: Setup -->
+        <div class="slide">
+            <h1><span class="step-number">1</span>Project Setup</h1>
+            <h2>Prerequisites</h2>
+            <ul>
+                <li>Java 21+ installed</li>
+                <li>Docker installed and running</li>
+                <li>Basic understanding of Kotlin</li>
+                <li>Familiarity with Spring Boot</li>
+            </ul>
+            <h3>Quick Start Commands</h3>
+            <div class="code-block">
+# Start Docker services
+docker-compose up -d kafka zookeeper smocker
+
+# Start the application
+./gradlew bootRun
+
+# Access Swagger UI
+http://localhost:8080/swagger-ui.html
+            </div>
+            <div class="key-point">
+                <strong>📍 Location:</strong> <code>src/main/kotlin/com/tutorial/lesson/</code>
+            </div>
+        </div>
+
+        <!-- Slide 4: Step 2 - Mono/Flux Basics -->
+        <div class="slide">
+            <h1><span class="step-number">2</span>Mono & Flux Basics</h1>
+            <h2>lesson.monoFlux.basics → BasicsController.kt</h2>
+            <div class="two-column">
+                <div>
+                    <h3>Mono - Single Value</h3>
+                    <div class="code-block">
+// Your First Mono
+GET /api/lesson/monoFlux/basics/hello
+
+fun hello(): Mono&lt;String&gt; {
+    return Mono.just("Hello, WebFlux!")
+}
+                    </div>
+                    <div class="endpoint">
+                        <strong>Key Concept:</strong> Mono&lt;T&gt; = "I will give you a String eventually"
+                    </div>
+                </div>
+                <div>
+                    <h3>Flux - Multiple Values</h3>
+                    <div class="code-block">
+// Your First Flux
+GET /api/lesson/monoFlux/basics/numbers
+
+fun numbers(): Flux&lt;Int&gt; {
+    return Flux.range(1, 5)
+}
+// Returns: 1, 2, 3, 4, 5
+                    </div>
+                    <div class="endpoint">
+                        <strong>Key Concept:</strong> Flux&lt;T&gt; = "I will give you many items over time"
+                    </div>
+                </div>
+            </div>
+            <h3>Essential Operators</h3>
+            <div class="two-column">
+                <div class="endpoint">📍 <strong>map</strong> - Transform synchronously</div>
+                <div class="endpoint">📍 <strong>flatMap</strong> - Transform asynchronously</div>
+                <div class="endpoint">📍 <strong>filter</strong> - Select matching items</div>
+                <div class="endpoint">📍 <strong>zip</strong> - Combine multiple streams</div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Step 3 - CRUD -->
+        <div class="slide">
+            <h1><span class="step-number">3</span>Reactive CRUD</h1>
+            <h2>lesson.crud → TaskController.kt</h2>
+            <h3>Traditional vs Reactive</h3>
+            <table class="table">
+                <tr>
+                    <th>Operation</th>
+                    <th>Traditional MVC</th>
+                    <th>Reactive WebFlux</th>
+                </tr>
+                <tr>
+                    <td>Get All</td>
+                    <td>List&lt;Task&gt;</td>
+                    <td>Flux&lt;Task&gt;</td>
+                </tr>
+                <tr>
+                    <td>Get One</td>
+                    <td>Task</td>
+                    <td>Mono&lt;Task&gt;</td>
+                </tr>
+                <tr>
+                    <td>Create</td>
+                    <td>Task save(Task)</td>
+                    <td>Mono&lt;Task&gt; save(Task)</td>
+                </tr>
+                <tr>
+                    <td>Delete</td>
+                    <td>void delete(id)</td>
+                    <td>Mono&lt;Void&gt; delete(id)</td>
+                </tr>
+            </table>
+            <h3>Try the Endpoints</h3>
+            <div class="endpoint">📍 POST /api/lesson/crud/tasks - Create a task</div>
+            <div class="endpoint">📍 GET /api/lesson/crud/tasks - Get all tasks</div>
+            <div class="endpoint">📍 GET /api/lesson/crud/tasks/{id} - Get one task</div>
+            <div class="endpoint">📍 PUT /api/lesson/crud/tasks/{id} - Update task</div>
+            <div class="key-point">
+                <strong>💡 Key Insight:</strong> WebFlux returns a "promise" (Mono) instead of blocking
+            </div>
+        </div>
+
+        <!-- Slide 6: Step 4 - Error Handling -->
+        <div class="slide">
+            <h1><span class="step-number">4</span>Error Handling</h1>
+            <h2>lesson.monoFlux.errorHandling → ErrorHandlingController.kt</h2>
+            <h3>In reactive streams, errors are terminal</h3>
+            <div class="two-column">
+                <div>
+                    <h3>onErrorResume</h3>
+                    <div class="code-block">
+// Provide fallback sequence
+GET /api/lesson/monoFlux/errorHandling/on-error-resume?simulateError=true
+
+Mono.error&lt;String&gt;(RuntimeException())
+    .onErrorResume { exception ->
+        Mono.just("Recovered: ${exception.message}")
+    }
+                    </div>
+                </div>
+                <div>
+                    <h3>retry</h3>
+                    <div class="code-block">
+// Retry on failure
+GET /api/lesson/monoFlux/errorHandling/retry?maxRetries=3
+
+callApi()
+    .retry(3)  // Try up to 3 times
+                    </div>
+                </div>
+            </div>
+            <h3>Error Handling Strategies</h3>
+            <div class="two-column">
+                <div class="endpoint">📍 onErrorReturn - Simple fallback value</div>
+                <div class="endpoint">📍 onErrorMap - Transform exception</div>
+                <div class="endpoint">📍 timeout - Prevent hanging</div>
+                <div class="endpoint">📍 doOnError - Side effect logging</div>
+            </div>
+            <div class="key-point">
+                <strong>⚠️ Remember:</strong> Error handlers go at the END of the chain
+            </div>
+        </div>
+
+        <!-- Slide 7: Step 5 - WebClient -->
+        <div class="slide">
+            <h1><span class="step-number">5</span>WebClient - HTTP Integration</h1>
+            <h2>lesson.downstream → DownstreamController.kt</h2>
+            <h3>Reactive HTTP Client</h3>
+            <div class="code-block">
+val webClient = WebClient.builder()
+    .baseUrl("http://localhost:8180")
+    .build()
+
+fun fetchPosts(): Flux&lt;Post&gt; {
+    return webClient.get()
+        .uri("/posts")
+        .retrieve()
+        .bodyToFlux(Post::class.java)
+}
+            </div>
+            <h3>Parallel Requests with zip</h3>
+            <div class="code-block">
+// GET /api/lesson/downstream/parallel
+Mono.zip(
+    fetchPosts().collectList(),
+    fetchUsers().collectList(),
+    fetchComments().collectList()
+).map { (posts, users, comments) ->
+    mapOf("posts" to posts, "users" to users)
+}
+            </div>
+            <div class="key-point">
+                <strong>🌐 WebClient vs RestTemplate:</strong> WebClient is non-blocking, RestTemplate blocks threads
+            </div>
+        </div>
+
+        <!-- Slide 8: Step 6 - R2DBC -->
+        <div class="slide">
+            <h1><span class="step-number">6</span>R2DBC - Reactive Database</h1>
+            <h2>lesson.sqlite → ProductController.kt</h2>
+            <h3>Reactive Relational Database Connectivity</h3>
+            <table class="table">
+                <tr>
+                    <th>Feature</th>
+                    <th>JDBC (Blocking)</th>
+                    <th>R2DBC (Non-blocking)</th>
+                </tr>
+                <tr>
+                    <td>Query Result</td>
+                    <td>ResultSet</td>
+                    <td>Flux&lt;Item&gt;</td>
+                </tr>
+                <tr>
+                    <td>Thread Model</td>
+                    <td>Blocks thread</td>
+                    <td>Frees thread</td>
+                </tr>
+                <tr>
+                    <td>Scalability</td>
+                    <td>Limited</td>
+                    <td>High</td>
+                </tr>
+            </table>
+            <h3>Repository Pattern</h3>
+            <div class="code-block">
+@Repository
+interface ProductRepository : ReactiveCrudRepository&lt;Product, Long&gt; {
+    @Query("SELECT * FROM products WHERE category = :category")
+    fun findByCategory(category: String): Flux&lt;Product&gt;
+}
+            </div>
+            <div class="endpoint">📍 POST /api/lesson/sqlite/products - Create product</div>
+            <div class="endpoint">📍 GET /api/lesson/sqlite/products - Get all products</div>
+        </div>
+
+        <!-- Slide 9: Step 7 - Context -->
+        <div class="slide">
+            <h1><span class="step-number">7</span>Context Propagation</h1>
+            <h2>lesson.monoFlux.context → ContextController.kt</h2>
+            <h3>Why Context?</h3>
+            <p><span class="highlight">Problem:</span> ThreadLocal doesn't work in reactive (threads change!)</p>
+            <p><span class="highlight">Solution:</span> Context flows with the stream, independent of threads</p>
+            <div class="two-column">
+                <div>
+                    <h3>Write to Context</h3>
+                    <div class="code-block">
+.contextWrite { ctx ->
+    ctx.put("requestId", "req-123")
+}
+                    </div>
+                </div>
+                <div>
+                    <h3>Read from Context</h3>
+                    <div class="code-block">
+Mono.deferContextual { context ->
+    val id = context.get("requestId")
+    Mono.just("Request: $id")
+}
+                    </div>
+                </div>
+            </div>
+            <h3>Real-World Use Cases</h3>
+            <div class="two-column">
+                <div class="endpoint">📍 Request tracing (trace IDs)</div>
+                <div class="endpoint">📍 User authentication context</div>
+                <div class="endpoint">📍 Transaction IDs</div>
+                <div class="endpoint">📍 Correlation IDs</div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Step 8 - Blocking Code -->
+        <div class="slide">
+            <h1><span class="step-number">8</span>Blocking to Non-Blocking</h1>
+            <h2>lesson.monoFlux.blockingToNonBlocking → BlockingController.kt</h2>
+            <h3>The Golden Rule: NEVER BLOCK IN REACTIVE PIPELINES!</h3>
+            <div class="comparison">
+                <div class="comparison-box bad">
+                    <h3>❌ BAD</h3>
+                    <div class="code-block">
+Mono.just("value")
+    .map {
+        Thread.sleep(1000)
+        "processed"
+    }
+// Blocks event loop!
+                    </div>
+                </div>
+                <div class="comparison-box good">
+                    <h3>✅ GOOD</h3>
+                    <div class="code-block">
+Mono.fromCallable {
+    Thread.sleep(1000)
+    "processed"
+}
+.subscribeOn(Schedulers.boundedElastic())
+                    </div>
+                </div>
+            </div>
+            <h3>subscribeOn vs publishOn</h3>
+            <table class="table">
+                <tr>
+                    <th>Operator</th>
+                    <th>Affects</th>
+                    <th>Use For</th>
+                </tr>
+                <tr>
+                    <td>subscribeOn</td>
+                    <td>Source (upstream)</td>
+                    <td>Blocking source code</td>
+                </tr>
+                <tr>
+                    <td>publishOn</td>
+                    <td>Operators below</td>
+                    <td>Blocking operations</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 11: Step 9 - Cold vs Hot -->
+        <div class="slide">
+            <h1><span class="step-number">9</span>Cold vs Hot Publishers</h1>
+            <h2>lesson.monoFlux.coldVsHot → ColdHotController.kt</h2>
+            <div class="two-column">
+                <div class="box">
+                    <h3>❄️ Cold (Netflix)</h3>
+                    <ul>
+                        <li>Each subscriber gets new data</li>
+                        <li>Independent playback</li>
+                        <li>Default behavior</li>
+                    </ul>
+                    <div class="code-block" style="font-size: 0.8em;">
+// GET /api/lesson/monoFlux/coldHot/cold-publisher
+val cold = Flux.defer {
+    Flux.just("A", "B", "C")
+}
+// Each subscriber: A, B, C
+                    </div>
+                </div>
+                <div class="box">
+                    <h3>🔥 Hot (Live TV)</h3>
+                    <ul>
+                        <li>All subscribers share data</li>
+                        <li>Late subscribers miss data</li>
+                        <li>Use share()/cache()</li>
+                    </ul>
+                    <div class="code-block" style="font-size: 0.8em;">
+// GET /api/lesson/monoFlux/coldHot/share-operator
+val hot = flux.interval().share()
+// All see same data
+                    </div>
+                </div>
+            </div>
+            <h3>When to Use What?</h3>
+            <table class="table">
+                <tr>
+                    <th>Operator</th>
+                    <th>Behavior</th>
+                    <th>Use Case</th>
+                </tr>
+                <tr>
+                    <td>share()</td>
+                    <td>Multicast</td>
+                    <td>Expensive computation</td>
+                </tr>
+                <tr>
+                    <td>cache()</td>
+                    <td>Cache all</td>
+                    <td>Late subscribers need all data</td>
+                </tr>
+                <tr>
+                    <td>replay(n)</td>
+                    <td>Cache last n</td>
+                    <td>Late subscribers need recent data</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Slide 12: Step 10 - Backpressure -->
+        <div class="slide">
+            <h1><span class="step-number">10</span>Backpressure</h1>
+            <h2>lesson.monoFlux.backpressure → BackpressureController.kt</h2>
+            <h3>Consumer Controls Producer Speed</h3>
+            <p><span class="highlight">Problem:</span> Producer fast, Consumer slow → Memory overflow!</p>
+            <p><span class="highlight">Solution:</span> Consumer tells producer how much to send</p>
+            <h3>Backpressure Strategies</h3>
+            <table class="table">
+                <tr>
+                    <th>Strategy</th>
+                    <th>Behavior</th>
+                    <th>Use Case</th>
+                </tr>
+                <tr>
+                    <td>onBackpressureBuffer()</td>
+                    <td>Buffer all items</td>
+                    <td>Memory available</td>
+                </tr>
+                <tr>
+                    <td>onBackpressureDrop()</td>
+                    <td>Drop oldest items</td>
+                    <td>Real-time data (old worthless)</td>
+                </tr>
+                <tr>
+                    <td>onBackpressureLatest()</td>
+                    <td>Keep only latest</td>
+                    <td>State updates (only current matters)</td>
+                </tr>
+            </table>
+            <h3>Practical: UI Updates</h3>
+            <div class="code-block">
+// GET /api/lesson/monoFlux/backpressure/practical-ui-updates
+Flux.interval(Duration.ofMillis(50))  // Stock prices every 50ms
+    .sample(Duration.ofMillis(500))     // Update UI every 500ms
+    .map { stockPrice -> renderUI(stockPrice) }
+            </div>
+        </div>
+
+        <!-- Slide 13: Step 11 - Kafka -->
+        <div class="slide">
+            <h1><span class="step-number">11</span>Reactive Kafka</h1>
+            <h2>lesson.kafka → KafkaController.kt</h2>
+            <h3>Event-Driven Architecture</h3>
+            <div class="two-column">
+                <div>
+                    <h3>Producer (KafkaSender)</h3>
+                    <div class="code-block" style="font-size: 0.85em;">
+// POST /api/lesson/kafka/publish/task
+kafkaSender.send(Mono.just(record))
+    .next()
+    .doOnNext { result ->
+        println("Sent to partition ${result.partition()}")
+    }
+                    </div>
+                </div>
+                <div>
+                    <h3>Consumer (KafkaReceiver)</h3>
+                    <div class="code-block" style="font-size: 0.85em;">
+// GET /api/lesson/kafka/consume/tasks
+kafkaReceiver.receive()
+    .flatMap { record ->
+        process(record)
+            .map { record.acknowledge() }
+    }
+                    </div>
+                </div>
+            </div>
+            <h3>Key Concepts</h3>
+            <ul>
+                <li><strong>Topic:</strong> Event channel (e.g., "task-events")</li>
+                <li><strong>Partition:</strong> Topic divided for parallel processing</li>
+                <li><strong>Offset:</strong> Position in topic (like a bookmark)</li>
+                <li><strong>Consumer Group:</strong> Multiple consumers share load</li>
+            </ul>
+            <div class="endpoint">📍 POST /api/lesson/kafka/publish/batch - Batch events</div>
+        </div>
+
+        <!-- Slide 14: Common Patterns -->
+        <div class="slide">
+            <h1>📝 Common Patterns</h1>
+            <h2>Production-Ready Code Examples</h2>
+            <h3>Pattern 1: Service Layer</h3>
+            <div class="code-block">
+@Service
+class MyService(
+    private val repository: MyRepository,
+    private val webClient: WebClient
+) {
+    fun getData(): Mono&lt;Item&gt; {
+        return repository.findById(id)
+            .switchIfEmpty(
+                webClient.fetch()
+                    .flatMap { repository.save(it) }
+            )
+    }
+}
+            </div>
+            <h3>Pattern 2: Error Handling Chain</h3>
+            <div class="code-block">
+fun operation(): Mono&lt;Result&gt; {
+    return doSomething()
+        .timeout(Duration.ofSeconds(5))
+        .retry(3)
+        .onErrorResume { fallback() }
+}
+            </div>
+            <h3>Pattern 3: Parallel Execution</h3>
+            <div class="code-block">
+Mono.zip(fetchA(), fetchB(), fetchC())
+    .map { (a, b, c) -> combine(a, b, c) }
+            </div>
+        </div>
+
+        <!-- Slide 15: Best Practices -->
+        <div class="slide">
+            <h1>✨ Best Practices</h1>
+            <h2>Rules for Production Reactive Code</h2>
+            <ul style="font-size: 1.1em; line-height: 2;">
+                <li><span class="emoji">🚫</span><strong>Never block</strong> in reactive pipelines</li>
+                <li><span class="emoji">⚠️</span><strong>Always handle errors</strong> with onError operators</li>
+                <li><span class="emoji">⏱️</span><strong>Add timeouts</strong> to prevent hanging operations</li>
+                <li><span class="emoji">🔄</span><strong>Use retry</strong> for transient failures (network issues)</li>
+                <li><span class="emoji">📊</span><strong>Apply backpressure</strong> for fast producers/slow consumers</li>
+                <li><span class="emoji">🧵</span><strong>Use appropriate schedulers</strong> for blocking code</li>
+                <li><span class="emoji">🎯</span><strong>Keep operations non-blocking</strong> throughout</li>
+                <li><span class="emoji">📝</span><strong>Test with StepVerifier</strong> for reactive streams</li>
+                <li><span class="emoji">🔗</span><strong>Use Context</strong> for request-scoped data</li>
+                <li><span class="emoji">📦</span><strong>Avoid over-engineering</strong> - keep it simple</li>
+            </ul>
+        </div>
+
+        <!-- Slide 16: Summary -->
+        <div class="slide title-slide">
+            <h1>🎓 Summary</h1>
+            <h2>12-Step Learning Path Complete!</h2>
+            <div style="text-align: left; max-width: 900px; color: white; margin-top: 30px;">
+                <div class="lesson-grid" style="grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Mono & Flux fundamentals
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Reactive CRUD with R2DBC
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ WebClient for HTTP calls
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Error handling strategies
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Context propagation
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Blocking code wrappers
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Cold vs Hot publishers
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Backpressure control
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Kafka event streaming
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 6px;">
+                        ✅ Production patterns
+                    </div>
+                </div>
+                <p style="margin-top: 40px; font-size: 1.5em; text-align: center;">
+                    🚀 Ready to build reactive microservices!
+                </p>
+                <p style="text-align: center; margin-top: 20px; font-size: 1.1em;">
+                    Next Steps: Metrics, Tracing, Circuit Breakers, Security
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 17: Resources -->
+        <div class="slide">
+            <h1>📚 Resources & Next Steps</h1>
+            <h2>Continue Learning</h2>
+            <div class="two-column">
+                <div class="box">
+                    <h3>Advanced Topics</h3>
+                    <ul>
+                        <li>Custom schedulers</li>
+                        <li>Retry with backoff</li>
+                        <li>Circuit breakers</li>
+                        <li>Reactive security</li>
+                        <li>Testing with StepVerifier</li>
+                    </ul>
+                </div>
+                <div class="box">
+                    <h3>Production Readiness</h3>
+                    <ul>
+                        <li>Metrics (Micrometer)</li>
+                        <li>Tracing (OpenTelemetry)</li>
+                        <li>Performance tuning</li>
+                        <li>Memory management</li>
+                        <li>Graceful shutdown</li>
+                    </ul>
+                </div>
+            </div>
+            <h3>Practice Projects</h3>
+            <ul style="margin-top: 15px;">
+                <li>💼 Task Management with Notifications (CRUD + Kafka + WebClient)</li>
+                <li>🛒 Product Catalog with Cache (R2DBC + Cold/Hot + WebClient)</li>
+                <li>📊 Real-time Dashboard (Backpressure + SSE + Context)</li>
+            </ul>
+            <div class="key-point" style="margin-top: 25px;">
+                <strong>📖 Tutorial:</strong> See TUTORIAL_STEPS.md for detailed step-by-step instructions<br>
+                <strong>🔗 Swagger UI:</strong> http://localhost:8080/swagger-ui.html
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="currentSlide">1</span> / <span id="totalSlides">17</span>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="previousSlide()">◀ Previous</button>
+        <button id="nextBtn" onclick="nextSlide()">Next ▶</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            slides[currentSlide].classList.add('prev');
+
+            currentSlide = n;
+            if (currentSlide >= totalSlides) currentSlide = 0;
+            if (currentSlide < 0) currentSlide = totalSlides - 1;
+
+            slides.forEach(slide => {
+                slide.classList.remove('active', 'prev');
+            });
+
+            slides[currentSlide].classList.add('active');
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function previousSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') previousSlide();
+        });
+
+        showSlide(0);
+    </script>
+</body>
+</html>

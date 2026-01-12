@@ -1,0 +1,11 @@
+request:
+  method: GET
+  path: /api/users/1
+response:
+  headers:
+    Content-Type: application/json
+  status: 200
+  body: >
+    {"id":1,"name":"John Doe","email":"john.doe@example.com","phone":"+1-555-0123"}
+  
+
